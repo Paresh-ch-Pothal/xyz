@@ -1,1 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap');
 @import "tailwindcss";
+
+@theme {
+    --font-sans: 'Figtree', system-ui, sans-serif;
+    --color-brand: #0f5e55;
+    --color-muted: #4a645f;
+    --color-line: #cfe0dc;
+}
+
+body {
+    background: #f3f8f7;
+    color: #14302c;
+}
