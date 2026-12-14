@@ -38,3 +38,23 @@ export function BottomNav({ current, onChange }: { current: Screen; onChange: (s
         </nav>
     )
 }
+
+
+export const field = 'w-full rounded-xl border border-line bg-white p-3'
+export const primary = 'h-12 rounded-xl bg-brand font-bold text-white disabled:opacity-50'
+export const secondary =
+    'flex h-12 items-center justify-center rounded-xl border-2 border-brand font-bold text-brand'
+
+export function Step(p: { number: number; title: string; children: ReactNode }) {
+    return (
+        <div className="flex gap-3">
+            <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-brand font-bold text-white">
+                {p.number}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h3 className="text-lg font-bold">{p.title}</h3>
+                {p.children}
+            </div>
+        </div>
+    )
+}

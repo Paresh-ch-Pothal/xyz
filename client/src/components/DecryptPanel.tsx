@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { decryptMessage, type Message } from '../crypto/message'
 import { saveMessage } from '../services/vault.services'
 import { loadContacts } from '../storage/contact.storage'
+import { Card, field, primary, Step } from './Ui'
 
 type Props = { userId: string; myName: string; privateKey: string }
 
@@ -45,20 +46,43 @@ export function DecryptPanel({ userId, myName, privateKey }: Props) {
         }
     }
 
+    // return (
+    //     <div className="flex flex-col gap-3">
+    //         <textarea className="rounded border p-2 text-xs" rows={5} placeholder="Paste the message here"
+    //             value={input} onChange={(e) => setInput(e.target.value)} />
+    //         <button className="rounded bg-black p-2 text-white" onClick={decrypt}>Decrypt</button>
+    //         {message && (
+    //             <div className="rounded border p-3">
+    //                 <p className="font-bold">From @{message.senderId}</p>
+    //                 <p className="whitespace-pre-wrap">{message.text}</p>
+    //                 <p className="text-sm">{new Date(message.sentAt).toLocaleString()}</p>
+    //                 {note && <p className="text-sm text-green-700">{note}</p>}
+    //             </div>
+    //         )}
+    //         {error && <p className="text-red-600">{error}</p>}
+    //     </div>
+    // )
+
+
     return (
-        <div className="flex flex-col gap-3">
-            <textarea className="rounded border p-2 text-xs" rows={5} placeholder="Paste the message here"
-                value={input} onChange={(e) => setInput(e.target.value)} />
-            <button className="rounded bg-black p-2 text-white" onClick={decrypt}>Decrypt</button>
+        <div className="flex flex-col gap-6">
+            <Step number={1} title="Copy the message">
+                <p className="text-muted">In WhatsApp, press and hold the message, then tap Copy. On a computer, select the text and copy it.</p>
+            </Step>
+            <Step number={2} title="Paste it here">
+                <textarea className={`${field} text-xs`} rows={5} aria-label="Locked message"
+                    placeholder="XYZ1...." value={input} onChange={(e) => setInput(e.target.value)} />
+                <button className={primary} onClick={decrypt}>Unlock message</button>
+            </Step>
             {message && (
-                <div className="rounded border p-3">
+                <Card>
                     <p className="font-bold">From @{message.senderId}</p>
-                    <p className="whitespace-pre-wrap">{message.text}</p>
-                    <p className="text-sm">{new Date(message.sentAt).toLocaleString()}</p>
-                    {note && <p className="text-sm text-green-700">{note}</p>}
-                </div>
+                    <p className="whitespace-pre-wrap break-words text-xl">{message.text}</p>
+                    <p className="text-sm text-muted">{new Date(message.sentAt).toLocaleString()}</p>
+                    {note && <p className="text-sm text-brand">{note}</p>}
+                </Card>
             )}
-            {error && <p className="text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-red-700">{error}</p>}
         </div>
     )
 }

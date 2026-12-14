@@ -12,7 +12,7 @@ import type { Profile } from '../types/user'
 // Title and short instruction shown at the top of each screen
 const help: Record<Exclude<Screen, 'home'>, [string, string]> = {
     send: ['Send a message', 'Choose a friend, write, lock, then share on WhatsApp.'],
-    read: ['Read a message', 'Copy the message in WhatsApp, paste it here, then tap Decrypt.'],
+    read: ['Read a message', 'Copy the message in WhatsApp, paste it here, then tap Unlock message.'],
     vault: ['Saved messages', 'Messages you have read are kept here, locked on this device.'],
     contacts: ['Contacts', 'Search a username and compare the safety number on a call.'],
     backup: ['Backup', 'Download a new backup after adding friends or reading messages.'],

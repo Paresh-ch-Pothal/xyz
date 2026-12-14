@@ -12,7 +12,7 @@ export function LoginPage() {
                 <ol className="list-decimal pl-5">
                     <li>Sign in with Google.</li>
                     <li>Choose a username and enter your number.</li>
-                    <li>Create a passphrase and remember it.</li>
+                    <li>Create a message password and remember it.</li>
                 </ol>
             </Card>
             <button className="h-12 rounded-xl bg-brand font-bold text-white"

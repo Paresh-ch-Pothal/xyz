@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { encryptMessage } from '../crypto/message'
 import { loadContacts } from '../storage/contact.storage'
 import type { Contact } from '../types/contact'
+import { field, primary, secondary, Step } from './Ui'
 
 type Props = { userId: string; myName: string; privateKey: string }
 
@@ -42,25 +43,57 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
         }
     }
 
+    // return (
+    //     <div className="flex flex-col gap-3">
+    //         <select className="rounded border p-2" value={to}
+    //             onChange={(e) => { setTo(e.target.value); setResult('') }}>
+    //             <option value="">Choose a contact</option>
+    //             {contacts.map((c) => <option key={c.username} value={c.username}>@{c.username}</option>)}
+    //         </select>
+    //         <textarea className="rounded border p-2" rows={4} maxLength={2000} placeholder="Your message"
+    //             value={text} onChange={(e) => { setText(e.target.value); setResult('') }} />
+    //         <button className="rounded bg-black p-2 text-white" onClick={encrypt}>Encrypt</button>
+    //         {result && (
+    //             <>
+    //                 <textarea className="rounded border p-2 text-xs" rows={5} readOnly value={result} />
+    //                 <button className="rounded border p-2" onClick={copy}>Copy</button>
+    //                 <a className="rounded bg-green-700 p-2 text-center text-white" target="_blank" rel="noreferrer"
+    //                     href={`https://wa.me/?text=${encodeURIComponent(result)}`}>Share on WhatsApp</a>
+    //             </>
+    //         )}
+    //         {status && <p>{status}</p>}
+    //     </div>
+    // )
+
     return (
-        <div className="flex flex-col gap-3">
-            <select className="rounded border p-2" value={to}
-                onChange={(e) => { setTo(e.target.value); setResult('') }}>
-                <option value="">Choose a contact</option>
-                {contacts.map((c) => <option key={c.username} value={c.username}>@{c.username}</option>)}
-            </select>
-            <textarea className="rounded border p-2" rows={4} maxLength={2000} placeholder="Your message"
-                value={text} onChange={(e) => { setText(e.target.value); setResult('') }} />
-            <button className="rounded bg-black p-2 text-white" onClick={encrypt}>Encrypt</button>
-            {result && (
-                <>
-                    <textarea className="rounded border p-2 text-xs" rows={5} readOnly value={result} />
-                    <button className="rounded border p-2" onClick={copy}>Copy</button>
-                    <a className="rounded bg-green-700 p-2 text-center text-white" target="_blank" rel="noreferrer"
-                        href={`https://wa.me/?text=${encodeURIComponent(result)}`}>Share on WhatsApp</a>
-                </>
-            )}
-            {status && <p>{status}</p>}
+        <div className="flex flex-col gap-6">
+            <Step number={1} title="Choose a friend">
+                <select className={field} aria-label="Friend" value={to}
+                    onChange={(e) => { setTo(e.target.value); setResult('') }}>
+                    <option value="">Choose a contact</option>
+                    {contacts.map((c) => <option key={c.username} value={c.username}>@{c.username}</option>)}
+                </select>
+                {contacts.length === 0 && <p className="text-muted">No friends yet. Add one in Contacts.</p>}
+            </Step>
+            <Step number={2} title="Write your message">
+                <textarea className={field} rows={4} maxLength={2000} aria-label="Your message"
+                    value={text} onChange={(e) => { setText(e.target.value); setResult('') }} />
+                <button className={primary} onClick={encrypt}>Lock message</button>
+            </Step>
+            <Step number={3} title="Send it">
+                {result ? (
+                    <>
+                        <textarea className={`${field} text-xs`} rows={4} readOnly aria-label="Locked message"
+                            value={result} />
+                        <a className={primary + ' flex items-center justify-center'} target="_blank" rel="noreferrer"
+                            href={`https://wa.me/?text=${encodeURIComponent(result)}`}>Share on WhatsApp</a>
+                        <button className={secondary} onClick={copy}>Copy</button>
+                    </>
+                ) : (
+                    <p className="text-muted">Your locked message will appear here.</p>
+                )}
+            </Step>
+            {status && <p role="status">{status}</p>}
         </div>
     )
 }
