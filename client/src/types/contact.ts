@@ -1,0 +1,1 @@
+export type Contact = { username: string; publicKey: string }

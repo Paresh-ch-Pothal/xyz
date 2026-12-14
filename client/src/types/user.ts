@@ -1,0 +1,1 @@
+export type Profile = { username: string; phone: string; publicKey?: string }
