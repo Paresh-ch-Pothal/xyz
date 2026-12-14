@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createBackup } from '../services/backup.services'
+import { primary } from './Ui';
 
 export function BackupPanel({ userId, privateKey }: { userId: string; privateKey: string }) {
     const [status, setStatus] = useState('')
@@ -22,7 +23,7 @@ export function BackupPanel({ userId, privateKey }: { userId: string; privateKey
     return (
         <div className="flex flex-col gap-3">
             <p>Saves your key, contacts and messages in one locked file.</p>
-            <button className="rounded bg-black p-2 text-white" onClick={download}>Download backup</button>
+            <button className={primary} onClick={download}>Download backup</button>
             {status && <p>{status}</p>}
         </div>
     )

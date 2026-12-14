@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Message } from '../crypto/message'
 import { deleteMessage, listMessages } from '../services/vault.services';
+import { Card, field } from './Ui';
 
 
 export function VaultPanel({ userId, privateKey }: { userId: string; privateKey: string }) {
@@ -28,17 +29,17 @@ export function VaultPanel({ userId, privateKey }: { userId: string; privateKey:
 
     return (
         <div className="flex flex-col gap-3">
-            <input className="rounded border p-2" placeholder="Search messages"
+            <input className={field} placeholder="Search messages"
                 value={search} onChange={(e) => setSearch(e.target.value)} />
             {status && <p>{status}</p>}
             {!status && shown.length === 0 && <p>No messages found.</p>}
             {shown.map((m) => (
-                <div key={`${m.senderId}-${m.messageId}`} className="rounded border p-3">
+                <Card key={`${m.senderId}-${m.messageId}`}>
                     <p className="font-bold">From @{m.senderId}</p>
-                    <p className="whitespace-pre-wrap">{m.text}</p>
-                    <p className="text-sm">{new Date(m.sentAt).toLocaleString()}</p>
-                    <button className="text-sm text-red-600 underline" onClick={() => remove(m)}>Delete</button>
-                </div>
+                    <p className="whitespace-pre-wrap break-words text-lg">{m.text}</p>
+                    <p className="text-sm text-muted">{new Date(m.sentAt).toLocaleString()}</p>
+                    <button className="mt-2 text-red-700 underline" onClick={() => remove(m)}>Delete</button>
+                </Card>
             ))}
         </div>
     )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { restoreBackup } from '../services/backup.services'
 import type { StoredKeys } from '../storage/keys.storage'
+import { field, primary } from './Ui';
 
 type Props = { userId: string; serverKey: string; onRestored: (keys: StoredKeys) => void }
 
@@ -26,9 +27,9 @@ export function RestoreBackup({ userId, serverKey, onRestored }: Props) {
         <div className="flex flex-col gap-3">
             <p>Your key is not in this browser. Restore it from your backup file.</p>
             <input type="file" accept=".json" onChange={(e) => setFile(e.target.files?.[0])} />
-            <input className="rounded border p-2" type="password" placeholder="Passphrase"
+            <input className={field} type="password" placeholder="Message password"
                 value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
-            <button className="rounded bg-black p-2 text-white" disabled={busy} onClick={restore}>
+            <button className={primary} disabled={busy} onClick={restore}>
                 {busy ? 'Restoring...' : 'Restore'}
             </button>
             {error && <p className="text-red-600">{error}</p>}
