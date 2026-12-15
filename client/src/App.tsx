@@ -4,12 +4,13 @@ import { auth } from './config/firebase'
 import { useAuth } from './hooks/useAuth'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { PageLoader } from './components/Ui'
 
 export default function App() {
   const { user, profile, setProfile, loading, error } = useAuth()
 
   function screen() {
-    if (loading) return <p>Loading...</p>
+    if (loading) return <PageLoader />
     if (!user) return <LoginPage />
     if (error) return <p className="text-red-600">{error}</p>
     if (!profile) return (

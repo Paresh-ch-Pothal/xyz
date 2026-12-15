@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import { registerUser } from '../services/user.services'
 import type { Profile } from '../types/user'
-import { field, primary } from './Ui'
+import { field, primary, Spinner } from './Ui'
 
 export function RegisterForm({ onDone }: { onDone: (profile: Profile) => void }) {
     const [username, setUsername] = useState('')
     const [phone, setPhone] = useState('')
     const [error, setError] = useState('')
 
+    const [busy, setBusy] = useState(false)
+
     async function submit() {
+        setError('')
+        setBusy(true)
         try {
-            setError('')
             onDone((await registerUser(username, phone)).user)
         } catch (err) {
             setError((err as Error).message)
+            setBusy(false)
         }
     }
 
@@ -32,7 +36,9 @@ export function RegisterForm({ onDone }: { onDone: (profile: Profile) => void })
                     value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <span className="text-sm font-normal text-muted">For finding friends in the mobile app later.</span>
             </label>
-            <button className={primary}>Continue</button>
+            <button className={primary} disabled={busy}>
+                {busy ? <Spinner label="Creating..." /> : 'Continue'}
+            </button>
             {error && <p role="alert" className="text-red-700">{error}</p>}
         </form>
     )

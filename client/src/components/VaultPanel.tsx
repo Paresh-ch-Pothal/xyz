@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Message } from '../crypto/message'
 import { deleteMessage, listMessages } from '../services/vault.services';
-import { Card, field } from './Ui';
+import { Card, field, Spinner } from './Ui';
 
 
 export function VaultPanel({ userId, privateKey }: { userId: string; privateKey: string }) {
@@ -31,7 +31,7 @@ export function VaultPanel({ userId, privateKey }: { userId: string; privateKey:
         <div className="flex flex-col gap-3">
             <input className={field} placeholder="Search messages"
                 value={search} onChange={(e) => setSearch(e.target.value)} />
-            {status && <p>{status}</p>}
+            {status === 'Loading...' ? <Spinner label="Loading..." /> : status && <p>{status}</p>}
             {!status && shown.length === 0 && <p>No messages found.</p>}
             {shown.map((m) => (
                 <Card key={`${m.senderId}-${m.messageId}`}>

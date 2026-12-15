@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { restoreBackup } from '../services/backup.services'
 import type { StoredKeys } from '../storage/keys.storage'
-import { field, primary } from './Ui';
+import { field, primary, Spinner } from './Ui';
 
 type Props = { userId: string; serverKey: string; onRestored: (keys: StoredKeys) => void }
 
@@ -30,7 +30,7 @@ export function RestoreBackup({ userId, serverKey, onRestored }: Props) {
             <input className={field} type="password" placeholder="Message password"
                 value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
             <button className={primary} disabled={busy} onClick={restore}>
-                {busy ? 'Restoring...' : 'Restore'}
+                {busy ? <Spinner label="Restoring..." /> : 'Restore'}
             </button>
             {error && <p className="text-red-600">{error}</p>}
         </div>

@@ -12,3 +12,20 @@ body {
     background: #f3f8f7;
     color: #14302c;
 }
+
+@layer base {
+
+    button:not(:disabled),
+    a[href],
+    select,
+    summary,
+    input[type='checkbox'],
+    input[type='file'],
+    label:has(input[type='checkbox']) {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}

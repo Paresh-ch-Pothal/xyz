@@ -4,7 +4,7 @@ import { generateKeys } from '../crypto/message'
 import { loadKeys, saveKeys, type StoredKeys } from '../storage/keys.storage';
 import { savePublicKey } from '../services/user.services';
 import { RestoreBackup } from './RestoreBackup';
-import { Card, field, primary } from './Ui';
+import { Card, field, primary, Spinner } from './Ui';
 
 
 type Props = { userId: string; serverKey?: string; onUnlock: (privateKey: string) => void }
@@ -50,7 +50,7 @@ export function KeyGate({ userId, serverKey, onUnlock }: Props) {
         setBusy(false)
     }
 
-    if (loading) return <p>Loading...</p>
+    if (loading) return <Spinner label="Loading..." />
     // if (!stored && serverKey) return <p>Your key is on another browser or device. Sign in there.</p>
     if (!stored && serverKey) {
         return <RestoreBackup userId={userId} serverKey={serverKey} onRestored={setStored} />
@@ -95,7 +95,7 @@ export function KeyGate({ userId, serverKey, onUnlock }: Props) {
                 Show password
             </label>
             <button className={primary} disabled={busy}>
-                {busy ? 'Please wait...' : stored ? 'Unlock' : 'Create password'}
+                {busy ? <Spinner label="Please wait..." /> : stored ? 'Unlock' : 'Create password'}
             </button>
             {error && <p role="alert" className="text-red-700">{error}</p>}
         </form>

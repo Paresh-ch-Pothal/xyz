@@ -4,13 +4,14 @@ import { safetyNumber } from '../crypto/safety'
 import { loadContacts, saveContacts } from '../storage/contact.storage'
 import type { Contact } from '../types/contact'
 import { findContact } from '../services/contact.services';
-import { Card, field, primary, Step } from './Ui';
+import { Card, field, primary, Spinner, Step } from './Ui';
 
 export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
     const [contacts, setContacts] = useState<Contact[]>([])
     const [username, setUsername] = useState('')
     const [found, setFound] = useState<Contact & { number: string }>()
     const [error, setError] = useState('')
+    const [searching, setSearching] = useState(false)
 
     useEffect(() => {
         loadContacts(userId).then(setContacts).catch(() => setError('Cannot read contacts'))
@@ -19,6 +20,7 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
     async function search() {
         setError('')
         setFound(undefined)
+        setSearching(true)
         try {
             const { contact } = await findContact(username.trim().toLowerCase())
             const saved = contacts.find((c) => c.username === contact.username)
@@ -29,6 +31,7 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
         } catch (err) {
             setError((err as Error).message)
         }
+        setSearching(false)
     }
 
     async function add() {
@@ -68,7 +71,9 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
                 <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); search() }}>
                     <input className={field} aria-label="Friend's username" placeholder="Friend's username"
                         value={username} onChange={(e) => setUsername(e.target.value)} />
-                    <button className={primary}>Search</button>
+                    <button className={primary} disabled={searching}>
+                        {searching ? <Spinner label="Searching..." /> : 'Search'}
+                    </button>
                 </form>
                 {error && <p role="alert" className="text-red-700">{error}</p>}
             </Step>

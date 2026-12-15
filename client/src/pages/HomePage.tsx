@@ -8,6 +8,7 @@ import { BottomNav, Card, MenuRow, type Screen } from '../components/Ui'
 import { VaultPanel } from '../components/VaultPanel'
 import { publicKeyFrom } from '../crypto/safety'
 import type { Profile } from '../types/user'
+import { HelpPanel } from '../components/HelpPanel'
 
 // Title and short instruction shown at the top of each screen
 const help: Record<Exclude<Screen, 'home'>, [string, string]> = {
@@ -16,6 +17,7 @@ const help: Record<Exclude<Screen, 'home'>, [string, string]> = {
     vault: ['Saved messages', 'Messages you have read are kept here, locked on this device.'],
     contacts: ['Contacts', 'Search a username and compare the safety number on a call.'],
     backup: ['Backup', 'Download a new backup after adding friends or reading messages.'],
+    help: ['Help', 'Answers to common questions.'],
 }
 
 export function HomePage({ profile, userId }: { profile: Profile; userId: string }) {
@@ -47,6 +49,7 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
                             <MenuRow title="Saved messages" hint="Your private vault" onClick={() => setScreen('vault')} />
                             <MenuRow title="Contacts" hint="Add and check friends" onClick={() => setScreen('contacts')} />
                             <MenuRow title="Backup" hint="Keep your key safe" onClick={() => setScreen('backup')} />
+                            <MenuRow title="Help" hint="How everything works" onClick={() => setScreen('help')} />
                         </div>
                         <Card>
                             <h3 className="font-bold">How it works</h3>
@@ -68,6 +71,7 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
                             {screen === 'vault' && <VaultPanel {...props} />}
                             {screen === 'contacts' && <Contacts userId={userId} myKey={keys.publicKey} />}
                             {screen === 'backup' && <BackupPanel {...props} />}
+                            {screen === 'help' && <HelpPanel />}
                         </div>
                     </>
                 )}
