@@ -43,6 +43,14 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
         }
     }
 
+    async function share() {
+        try {
+            await navigator.share({ text: result })
+        } catch {
+            // the person closed the share menu
+        }
+    }
+
     // return (
     //     <div className="flex flex-col gap-3">
     //         <select className="rounded border p-2" value={to}
@@ -85,7 +93,10 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
                     <>
                         <textarea className={`${field} text-xs`} rows={4} readOnly aria-label="Locked message"
                             value={result} />
-                        <a className={primary + ' flex items-center justify-center'} target="_blank" rel="noreferrer"
+                        {'share' in navigator && (
+                            <button className={primary} onClick={share}>Share in any app</button>
+                        )}
+                        <a className={secondary + ' flex items-center justify-center'} target="_blank" rel="noreferrer"
                             href={`https://wa.me/?text=${encodeURIComponent(result)}`}>Share on WhatsApp</a>
                         <button className={secondary} onClick={copy}>Copy</button>
                     </>

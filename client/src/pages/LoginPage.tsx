@@ -47,7 +47,7 @@ export function LoginPage() {
     return (
         <div className="grid gap-4 p-5 md:grid-cols-2 md:items-center md:gap-8 md:p-12">
             <div>
-                <h2 className="text-3xl font-bold">Private messages on WhatsApp</h2>
+                <h2 className="text-3xl font-bold">Private messages on any app</h2>
                 <p className="text-muted">Lock a message here. Only your friend can open it.</p>
             </div>
             <div className="flex flex-col gap-4">
