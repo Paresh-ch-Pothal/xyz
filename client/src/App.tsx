@@ -25,7 +25,14 @@ export default function App() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col md:max-w-5xl">
       <header className="flex items-center justify-between bg-brand px-5 py-4 text-white">
         <h1 className="text-2xl font-bold">XYZ</h1>
-        {user && <button className="underline" onClick={() => signOut(auth)}>Sign out</button>}
+        {user && (
+          <button
+            className="rounded-lg border border-white/70 px-4 py-2 font-bold text-white hover:bg-white/15"
+            onClick={() => signOut(auth)}
+          >
+            Sign out
+          </button>
+        )}
       </header>
       {screen()}
     </main>

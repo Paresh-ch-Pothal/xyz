@@ -65,7 +65,7 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
                     <>
                         <h2 className="text-2xl font-bold">{help[screen][0]}</h2>
                         <p className="text-muted">{help[screen][1]}</p>
-                        <div className="flex max-w-xl flex-col gap-3">
+                        <div className={`flex flex-col gap-3 ${screen === 'vault' ? 'w-full max-w-4xl' : 'max-w-xl'}`}>
                             {screen === 'send' && <EncryptPanel {...props} />}
                             {screen === 'read' && <DecryptPanel {...props} />}
                             {screen === 'vault' && <VaultPanel {...props} />}

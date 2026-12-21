@@ -17,6 +17,24 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
         loadContacts(userId).then(setContacts).catch(() => setStatus('Cannot read contacts'))
     }, [userId])
 
+    // async function encrypt() {
+    //     const contact = contacts.find((c) => c.username === to)
+    //     if (!contact || !text.trim()) return setStatus('Choose a contact and type a message')
+    //     try {
+    //         setResult(await encryptMessage({
+    //             text,
+    //             senderId: myName,
+    //             recipientId: contact.username,
+    //             senderPrivateKey: privateKey,
+    //             recipientPublicKey: contact.publicKey,
+    //         }))
+    //         setStatus('')
+    //     } catch {
+    //         setStatus('Could not encrypt the message')
+    //     }
+    // }
+
+
     async function encrypt() {
         const contact = contacts.find((c) => c.username === to)
         if (!contact || !text.trim()) return setStatus('Choose a contact and type a message')
