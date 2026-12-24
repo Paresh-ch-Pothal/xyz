@@ -1,0 +1,34 @@
+name: Publish app update
+
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**']
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_API_URL: https://xyz-kfs9.onrender.com
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 847474422602-mj2gjs7ltk9idqmdtsqqi50bs6dhgrb5.apps.googleusercontent.com
+      EXPO_PUBLIC_FIREBASE_API_KEY: AIzaSyBwHr7V6vnvycqs78LBXIYDbV4osZDbM9o
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: xyz-encrypted-messaging-system.firebaseapp.com
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: xyz-encrypted-messaging-system
+      EXPO_PUBLIC_FIREBASE_APP_ID: 1:847474422602:web:ca0afb53a7657c278fc7b3
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: eas update --channel preview --platform android --non-interactive --message "$COMMIT_MESSAGE"
