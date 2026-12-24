@@ -1,0 +1,32 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://xyz-kfs9.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "847474422602-mj2gjs7ltk9idqmdtsqqi50bs6dhgrb5.apps.googleusercontent.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyBwHr7V6vnvycqs78LBXIYDbV4osZDbM9o",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "xyz-encrypted-messaging-system.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "xyz-encrypted-messaging-system",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:847474422602:web:ca0afb53a7657c278fc7b3"
+      }
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

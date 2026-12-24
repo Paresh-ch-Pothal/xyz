@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "847474422602",
+    "project_id": "xyz-encrypted-messaging-system",
+    "storage_bucket": "xyz-encrypted-messaging-system.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:847474422602:android:d38dcf62e7e9cc718fc7b3",
+        "android_client_info": {
+          "package_name": "com.paresh_9339.mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "847474422602-rv3nkn645n571jqf476u1vqgb9lq4ha3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.paresh_9339.mobile",
+            "certificate_hash": "1d7993f6d0713fd634059d7c66ecb64a2f7a1f32"
+          }
+        },
+        {
+          "client_id": "847474422602-mj2gjs7ltk9idqmdtsqqi50bs6dhgrb5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUDAt4gsfQAlReAmEi1sX1g_wchN80js0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "847474422602-mj2gjs7ltk9idqmdtsqqi50bs6dhgrb5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
