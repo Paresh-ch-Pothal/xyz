@@ -6,7 +6,8 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -20,10 +21,12 @@
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "xyz-encrypted-messaging-system.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "xyz-encrypted-messaging-system",
         "EXPO_PUBLIC_FIREBASE_APP_ID": "1:847474422602:web:ca0afb53a7657c278fc7b3"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "channel": "production"
     }
   },
   "submit": {
