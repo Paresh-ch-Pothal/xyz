@@ -4,7 +4,7 @@ import { colors } from '../theme'
 import { Card } from '../ui/components'
 
 const questions: [string, string][] = [
-    ['How do you are I send a secret message?', 'Open Send, choose a friend, write your message and tap Lock message. Then tap Share in any app, or Copy and paste it into any chat.'],
+    ['How do I send a secret message?', 'Open Send, choose a friend, write your message and tap Lock message. Then tap Share in any app, or Copy and paste it into any chat.'],
     ['How do I read a message I received?', 'Copy the whole message in your chat app, open Read, tap Paste from clipboard, then Unlock message. It is saved in your Vault automatically.'],
     ['Why can’t I read a message?', 'The friend who sent it must be in your Contacts, and the message must be meant for you. Copy the whole text, from the start.'],
     ['What is the message password?', 'It works like a phone PIN. It locks your secret key on this phone. XYZ never sees it, so nobody can reset it for you.'],
