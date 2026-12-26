@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { safetyNumber } from '../crypto/safety'
-
+import { findContact } from '../services/contact.services'
 import { loadContacts, saveContacts } from '../storage/contact.storage'
 import type { Contact } from '../types/contact'
-import { findContact } from '../services/contact.services';
-import { Card, field, primary, Spinner, Step } from './Ui';
+import { Card, field, primary, Spinner, Step } from './Ui'
+
+type Found = Contact & { number: string; changed: boolean; resetAt?: string }
 
 export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
     const [contacts, setContacts] = useState<Contact[]>([])
     const [username, setUsername] = useState('')
-    const [found, setFound] = useState<Contact & { number: string }>()
+    const [found, setFound] = useState<Found>()
     const [error, setError] = useState('')
     const [searching, setSearching] = useState(false)
 
@@ -24,10 +25,13 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
         try {
             const { contact } = await findContact(username.trim().toLowerCase())
             const saved = contacts.find((c) => c.username === contact.username)
-            if (saved && saved.publicKey !== contact.publicKey) {
-                throw new Error('Warning: this contact’s key has changed. Do not trust it yet.')
-            }
-            setFound({ ...contact, number: await safetyNumber(myKey, contact.publicKey) })
+            setFound({
+                username: contact.username,
+                publicKey: contact.publicKey,
+                number: await safetyNumber(myKey, contact.publicKey),
+                changed: !!saved && saved.publicKey !== contact.publicKey,
+                resetAt: contact.keyResetAt,
+            })
         } catch (err) {
             setError((err as Error).message)
         }
@@ -42,28 +46,6 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
         setContacts(next)
         setFound(undefined)
     }
-
-    // return (
-    //     <div className="flex flex-col gap-3">
-    //         <input className="rounded border p-2" placeholder="Friend's username"
-    //             value={username} onChange={(e) => setUsername(e.target.value)} />
-    //         <button className="rounded bg-black p-2 text-white" onClick={search}>Search</button>
-
-    //         {found && (
-    //             <div className="rounded border p-3">
-    //                 <p>@{found.username}</p>
-    //                 <p className="font-mono">{found.number}</p>
-    //                 <p className="text-sm">Compare this number with your friend.</p>
-    //                 <button className="underline" onClick={add}>It matches, add contact</button>
-    //             </div>
-    //         )}
-    //         {error && <p className="text-red-600">{error}</p>}
-
-    //         <h2 className="font-bold">My contacts</h2>
-    //         {contacts.length === 0 && <p>No contacts yet. Search a username above.</p>}
-    //         {contacts.map((c) => <p key={c.username}>@{c.username}</p>)}
-    //     </div>
-    // )
 
     return (
         <div className="flex flex-col gap-6">
@@ -81,9 +63,22 @@ export function Contacts({ userId, myKey }: { userId: string; myKey: string }) {
                 {found ? (
                     <Card>
                         <p className="font-bold">@{found.username}</p>
+                        {found.changed && (
+                            <p role="alert" className="my-2 font-bold text-red-700">
+                                Warning: this key has changed
+                                {found.resetAt ? ` (reset on ${new Date(found.resetAt).toLocaleDateString()})` : ''}.
+                                It happens when someone forgets their password or changes device, but it could also be someone pretending.
+                            </p>
+                        )}
                         <p className="my-2 font-mono text-lg">{found.number}</p>
-                        <p className="mb-3 text-muted">Call your friend. Both screens must show the same number.</p>
-                        <button className={`${primary} w-full`} onClick={add}>It matches, add contact</button>
+                        <p className="mb-3 text-muted">
+                            {found.changed
+                                ? 'Call your friend. Only continue if both screens show this same new number.'
+                                : 'Call your friend. Both screens must show the same number.'}
+                        </p>
+                        <button className={`${primary} w-full`} onClick={add}>
+                            {found.changed ? 'The new number matches, update contact' : 'It matches, add contact'}
+                        </button>
                     </Card>
                 ) : (
                     <p className="text-muted">The safety number will appear here.</p>

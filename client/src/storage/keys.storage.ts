@@ -29,7 +29,7 @@ import type { LockedKey } from '../crypto/keys'
 
 import { run } from './db'
 
-export type StoredKeys = { publicKey: string; locked: LockedKey }
+export type StoredKeys = { publicKey: string; locked: LockedKey; recovery?: LockedKey }
 
 export const loadKeys = (uid: string) =>
     run<StoredKeys | undefined>('keys', 'readonly', (s) => s.get(uid))

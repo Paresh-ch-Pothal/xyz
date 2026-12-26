@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { encryptMessage } from '../crypto/message'
 import { loadContacts } from '../storage/contact.storage'
 import type { Contact } from '../types/contact'
-import { field, primary, secondary, Step } from './Ui'
+import { field, primary, secondary, Spinner, Step } from './Ui'
+import { findContact } from '../services/contact.services'
 
 type Props = { userId: string; myName: string; privateKey: string }
 
@@ -12,6 +13,7 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
     const [text, setText] = useState('')
     const [result, setResult] = useState('')
     const [status, setStatus] = useState('')
+    const [busy, setBusy] = useState(false)
 
     useEffect(() => {
         loadContacts(userId).then(setContacts).catch(() => setStatus('Cannot read contacts'))
@@ -38,7 +40,18 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
     async function encrypt() {
         const contact = contacts.find((c) => c.username === to)
         if (!contact || !text.trim()) return setStatus('Choose a contact and type a message')
+        setBusy(true)
+        setStatus('')
         try {
+            // If the friend reset their keys, a message locked with the old key could never be opened
+            const latest = await findContact(contact.username).catch(() => undefined)
+            if (latest && latest.contact.publicKey !== contact.publicKey) {
+                setResult('')
+                return setStatus(
+                    `@${contact.username} has a new key. Open Contacts, search @${contact.username}, ` +
+                    'compare the safety number, and update the contact first.',
+                )
+            }
             setResult(await encryptMessage({
                 text,
                 senderId: myName,
@@ -46,9 +59,10 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
                 senderPrivateKey: privateKey,
                 recipientPublicKey: contact.publicKey,
             }))
-            setStatus('')
         } catch {
-            setStatus('Could not encrypt the message')
+            setStatus('Could not lock the message')
+        } finally {
+            setBusy(false)
         }
     }
 
@@ -104,7 +118,9 @@ export function EncryptPanel({ userId, myName, privateKey }: Props) {
             <Step number={2} title="Write your message">
                 <textarea className={field} rows={4} maxLength={2000} aria-label="Your message"
                     value={text} onChange={(e) => { setText(e.target.value); setResult('') }} />
-                <button className={primary} onClick={encrypt}>Lock message</button>
+                <button className={primary} disabled={busy} onClick={encrypt}>
+                    {busy ? <Spinner label="Checking..." /> : 'Lock message'}
+                </button>
             </Step>
             <Step number={3} title="Send it">
                 {result ? (

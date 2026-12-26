@@ -1,11 +1,11 @@
 import { lockBackup, openBackup } from '../crypto/backup'
-import { unlockPrivateKey } from '../crypto/keys'
 import { publicKeyFrom } from '../crypto/safety'
 import type { Sealed } from '../crypto/vault'
 import { loadContacts, saveContacts } from '../storage/contact.storage'
 import { run } from '../storage/db'
 import { loadKeys, saveKeys, type StoredKeys } from '../storage/keys.storage'
 import type { Contact } from '../types/contact'
+import { openKeysWithSecret } from './security.services'
 
 type BackupData = { vaultKey?: string; contacts: Contact[]; messages: [string, Sealed][] }
 type BackupFile = { type: 'xyz-backup'; keys: StoredKeys; data: Sealed }
@@ -44,7 +44,7 @@ export async function restoreBackup(
     }
     if (file?.type !== 'xyz-backup') throw new Error('This is not an XYZ backup file')
 
-    const privateKey = await unlockPrivateKey(file.keys.locked, passphrase)
+    const privateKey = await openKeysWithSecret(file.keys, passphrase)
     if ((await publicKeyFrom(privateKey)) !== serverKey) {
         throw new Error('This backup belongs to a different account or key')
     }
@@ -58,7 +58,7 @@ export async function restoreBackup(
     }
     await saveContacts(userId, data.contacts)
 
-    const keys = { publicKey: serverKey, locked: file.keys.locked }
+    const keys: StoredKeys = { ...file.keys, publicKey: serverKey } // keeps the recovery code lock too
     await saveKeys(userId, keys) // saved last, so a failed restore can be tried again
     return keys
 }

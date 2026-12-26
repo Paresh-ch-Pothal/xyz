@@ -36,5 +36,19 @@ export async function findByUsername(req: Request, res: Response) {
     const user = await User.findOne({ username })
     if (!user?.publicKey) throw new HttpError(404, 'No user with keys found')
     if (user.uid === res.locals.authUser.uid) throw new HttpError(400, 'That is you')
-    res.json({ contact: { username: user.username, publicKey: user.publicKey } })
+    res.json({
+        contact: { username: user.username, publicKey: user.publicKey, keyResetAt: user.keyResetAt },
+    })
+}
+
+
+export async function resetPublicKey(req: Request, res: Response) {
+    const publicKey = validatePublicKey(req.body)
+    const user = await User.findOneAndUpdate(
+        { uid: res.locals.authUser.uid },
+        { publicKey, keyResetAt: new Date() },
+        { returnDocument: 'after' },
+    )
+    if (!user) throw new HttpError(404, 'Profile not found')
+    res.json({ user })
 }

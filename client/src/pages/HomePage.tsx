@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BackupPanel } from '../components/BackupPanel'
 import { Contacts } from '../components/Contacts'
 import { DecryptPanel } from '../components/DecryptPanel'
@@ -9,6 +9,8 @@ import { VaultPanel } from '../components/VaultPanel'
 import { publicKeyFrom } from '../crypto/safety'
 import type { Profile } from '../types/user'
 import { HelpPanel } from '../components/HelpPanel'
+import { hasRecoveryCode } from '../services/security.services'
+import { SecurityPanel } from '../components/SecurityPanel'
 
 // Title and short instruction shown at the top of each screen
 const help: Record<Exclude<Screen, 'home'>, [string, string]> = {
@@ -17,12 +19,20 @@ const help: Record<Exclude<Screen, 'home'>, [string, string]> = {
     vault: ['Saved messages', 'Messages you have read are kept here, locked on this device.'],
     contacts: ['Contacts', 'Search a username and compare the safety number on a call.'],
     backup: ['Backup', 'Download a new backup after adding friends or reading messages.'],
-    help: ['Help', 'Answers to common questions.'],
+    security: ['Security', 'Change your password, save a recovery code, and bring back old messages.'],
+    help: ['Guide', 'Step-by-step help for everything in XYZ.'],
+
 }
 
 export function HomePage({ profile, userId }: { profile: Profile; userId: string }) {
     const [keys, setKeys] = useState<{ privateKey: string; publicKey: string }>()
     const [screen, setScreen] = useState<Screen>('home')
+
+    const [noRecovery, setNoRecovery] = useState(false)
+
+    useEffect(() => {
+        if (keys && screen === 'home') hasRecoveryCode(userId).then((has) => setNoRecovery(!has)).catch(() => undefined)
+    }, [keys, screen, userId])
 
     async function unlock(privateKey: string) {
         setKeys({ privateKey, publicKey: await publicKeyFrom(privateKey) })
@@ -31,7 +41,7 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
     if (!keys) {
         return (
             <div className="p-5">
-                <KeyGate userId={userId} serverKey={profile.publicKey} onUnlock={unlock} />
+                <KeyGate userId={userId} username={profile.username} serverKey={profile.publicKey} onUnlock={unlock} />
             </div>
         )
     }
@@ -44,12 +54,21 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
                     <>
                         <div className="grid gap-3 md:grid-cols-2">
                             <h2 className="text-2xl font-bold">Hello, @{profile.username}</h2>
+                            {noRecovery && (
+                                <Card>
+                                    <h3 className="font-bold">Save a recovery code</h3>
+                                    <p className="mb-2 text-muted">Without one, a forgotten password means starting over.</p>
+                                    <button className="font-bold text-brand underline" onClick={() => setScreen('security')}>Create it now</button>
+                                </Card>
+                            )}
                             <MenuRow title="Send a message" hint="Lock it, then share it" onClick={() => setScreen('send')} />
                             <MenuRow title="Read a message" hint="Paste what you received" onClick={() => setScreen('read')} />
                             <MenuRow title="Saved messages" hint="Your private vault" onClick={() => setScreen('vault')} />
                             <MenuRow title="Contacts" hint="Add and check friends" onClick={() => setScreen('contacts')} />
                             <MenuRow title="Backup" hint="Keep your key safe" onClick={() => setScreen('backup')} />
-                            <MenuRow title="Help" hint="How everything works" onClick={() => setScreen('help')} />
+                            <MenuRow title="Security" hint="Password, recovery code, old messages" onClick={() => setScreen('security')} />
+                            <MenuRow title="Guide" hint="Step by step help" onClick={() => setScreen('help')} />
+
                         </div>
                         <Card>
                             <h3 className="font-bold">How it works</h3>
@@ -72,6 +91,7 @@ export function HomePage({ profile, userId }: { profile: Profile; userId: string
                             {screen === 'contacts' && <Contacts userId={userId} myKey={keys.publicKey} />}
                             {screen === 'backup' && <BackupPanel {...props} />}
                             {screen === 'help' && <HelpPanel />}
+                            {screen === 'security' && <SecurityPanel userId={userId} privateKey={keys.privateKey} />}
                         </div>
                     </>
                 )}

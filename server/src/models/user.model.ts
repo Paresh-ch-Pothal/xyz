@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema(
         username: { type: String, required: true, unique: true },
         phone: { type: String, required: true, unique: true },
         phoneVerified: { type: Boolean, default: false }, // for SMS OTP later
-        publicKey: { type: String }
+        publicKey: { type: String },
+        keyResetAt: { type: Date },
     },
     { timestamps: true },
 )
