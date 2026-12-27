@@ -7,7 +7,7 @@ import { colors } from '../theme'
 import type { Contact } from '../types/contact'
 import { Button, Card, ErrorText, Field, Step } from '../ui/components'
 
-type Found = Contact & { number: string }
+type Found = Contact & { number: string; changed: boolean; resetAt?: string }
 
 export function ContactsScreen({ userId, myKey }: { userId: string; myKey: string }) {
     const [contacts, setContacts] = useState<Contact[]>([])
@@ -27,10 +27,13 @@ export function ContactsScreen({ userId, myKey }: { userId: string; myKey: strin
         try {
             const { contact } = await findContact(username.trim().toLowerCase())
             const saved = contacts.find((c) => c.username === contact.username)
-            if (saved && saved.publicKey !== contact.publicKey) {
-                throw new Error('Warning: this contact’s key has changed. Do not trust it yet.')
-            }
-            setFound({ ...contact, number: await safetyNumber(myKey, contact.publicKey) })
+            setFound({
+                username: contact.username,
+                publicKey: contact.publicKey,
+                number: await safetyNumber(myKey, contact.publicKey),
+                changed: !!saved && saved.publicKey !== contact.publicKey,
+                resetAt: contact.keyResetAt,
+            })
         } catch (err) {
             setError((err as Error).message)
         }
@@ -61,9 +64,21 @@ export function ContactsScreen({ userId, myKey }: { userId: string; myKey: strin
                 {found ? (
                     <Card>
                         <Text style={styles.bold}>@{found.username}</Text>
+                        {found.changed && (
+                            <Text accessibilityRole="alert" style={styles.warning}>
+                                Warning: this key has changed
+                                {found.resetAt ? ` (reset on ${new Date(found.resetAt).toLocaleDateString()})` : ''}.
+                                It happens when someone forgets their password or changes phone, but it could also be someone pretending.
+                            </Text>
+                        )}
                         <Text style={styles.number}>{found.number}</Text>
-                        <Text style={styles.muted}>Call your friend. Both screens must show the same number.</Text>
-                        <Button title="It matches, add contact" onPress={add} />
+                        <Text style={styles.muted}>
+                            {found.changed
+                                ? 'Call your friend. Only continue if both screens show this same new number.'
+                                : 'Call your friend. Both screens must show the same number.'}
+                        </Text>
+                        <Button title={found.changed ? 'The new number matches, update contact' : 'It matches, add contact'}
+                            onPress={add} />
                     </Card>
                 ) : (
                     <Text style={styles.muted}>The safety number will appear here.</Text>
@@ -85,5 +100,6 @@ const styles = StyleSheet.create({
     bold: { fontSize: 16, fontWeight: '700', color: colors.text },
     heading: { fontSize: 18, fontWeight: '700', color: colors.text },
     muted: { fontSize: 15, color: colors.muted },
+    warning: { fontSize: 15, fontWeight: '700', color: colors.error, marginVertical: 6 },
     number: { fontSize: 18, color: colors.text, marginVertical: 6, fontFamily: Platform.select({ android: 'monospace', default: 'Courier' }) },
 })

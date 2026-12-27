@@ -5,11 +5,17 @@ import { StyleSheet, Text, View } from 'react-native'
 import { restoreBackup } from '../services/backup.services'
 import type { StoredKeys } from '../storage/key.storage'
 import { colors } from '../theme'
-import { Button, Card, ErrorText, Field } from '../ui/components'
+import { Button, Card, ErrorText, Field, LinkButton } from '../ui/components'
 
-type Props = { userId: string; serverKey: string; onRestored: (keys: StoredKeys) => void }
+type Props = {
+    userId: string
+    serverKey: string
+    onRestored: (keys: StoredKeys) => void
+    onNoBackup: () => void
+}
 
-export function RestoreScreen({ userId, serverKey, onRestored }: Props) {
+export function RestoreScreen({ userId, serverKey, onRestored, onNoBackup }: Props) {
+
     const [fileName, setFileName] = useState('')
     const [fileUri, setFileUri] = useState('')
     const [passphrase, setPassphrase] = useState('')
@@ -47,9 +53,11 @@ export function RestoreScreen({ userId, serverKey, onRestored }: Props) {
                 </Text>
             </Card>
             <Button title={fileName ? `File: ${fileName}` : 'Choose backup file'} variant="outline" onPress={choose} />
-            <Field label="Message password" secureTextEntry autoCapitalize="none" autoCorrect={false}
+            <Field label="Message password or recovery code" secureTextEntry autoCapitalize="none" autoCorrect={false}
                 value={passphrase} onChangeText={setPassphrase} />
+
             <Button title="Restore" busy={busy} busyTitle="Restoring..." onPress={restore} />
+            <LinkButton title="I don’t have a backup file" onPress={onNoBackup} />
             {error !== '' && <ErrorText message={error} />}
         </View>
     )

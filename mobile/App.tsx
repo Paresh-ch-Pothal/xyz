@@ -39,7 +39,7 @@ function Screens() {
       )
     }
     if (!profile) return <RegisterScreen onDone={setProfile} />
-    return <KeyGateScreen userId={user.uid} serverKey={profile.publicKey} onUnlock={setKeys} />
+    return <KeyGateScreen userId={user.uid} username={profile.username} serverKey={profile.publicKey} onUnlock={setKeys} />
   }
 
   return (

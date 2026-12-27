@@ -143,3 +143,50 @@ const stepStyles = StyleSheet.create({
     menuTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
     arrow: { fontSize: 28, color: colors.brand },
 })
+
+
+/** A tick box with a label. */
+export function CheckRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
+    return (
+        <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked }}
+            onPress={() => onChange(!checked)}
+            style={extraStyles.checkRow}
+        >
+            <View style={[extraStyles.box, checked && extraStyles.boxOn]}>
+                {checked && <Text style={extraStyles.tick}>✓</Text>}
+            </View>
+            <Text style={extraStyles.checkLabel}>{label}</Text>
+        </Pressable>
+    )
+}
+
+/** Plain underlined text that can be tapped. */
+export function LinkButton({ title, onPress }: { title: string; onPress: () => void }) {
+    return (
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress}>
+            <Text style={extraStyles.link}>{title}</Text>
+        </Pressable>
+    )
+}
+
+/** A card with a heading, used on the Security screen. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <Card>
+            <Text style={extraStyles.sectionTitle}>{title}</Text>
+            <View style={{ gap: 12, marginTop: 6 }}>{children}</View>
+        </Card>
+    )
+}
+
+const extraStyles = StyleSheet.create({
+    checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 },
+    box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+    boxOn: { backgroundColor: colors.brand },
+    tick: { color: colors.white, fontWeight: '700' },
+    checkLabel: { flex: 1, fontSize: 16, color: colors.text },
+    link: { color: colors.brand, fontWeight: '700', textDecorationLine: 'underline', fontSize: 16 },
+    sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+})

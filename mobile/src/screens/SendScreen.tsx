@@ -6,6 +6,7 @@ import { loadContacts } from '../storage/contact.storage'
 import { colors } from '../theme'
 import type { Contact } from '../types/contact'
 import { Button, Chip, ErrorText, Step } from '../ui/components'
+import { findContact } from '../services/contact.services'
 
 type Props = { userId: string; myName: string; privateKey: string }
 
@@ -17,6 +18,8 @@ export function SendScreen({ userId, myName, privateKey }: Props) {
     const [status, setStatus] = useState('')
     const [error, setError] = useState('')
 
+    const [busy, setBusy] = useState(false)
+
     useEffect(() => {
         loadContacts(userId).then(setContacts).catch(() => setError('Cannot read contacts'))
     }, [userId])
@@ -26,7 +29,17 @@ export function SendScreen({ userId, myName, privateKey }: Props) {
         if (!contact || !text.trim()) return setError('Choose a friend and type a message')
         setError('')
         setStatus('')
+        setBusy(true)
         try {
+            // If the friend reset their keys, a message locked with the old key could never be opened
+            const latest = await findContact(contact.username).catch(() => undefined)
+            if (latest && latest.contact.publicKey !== contact.publicKey) {
+                setResult('')
+                return setError(
+                    `@${contact.username} has a new key. Open Contacts, search @${contact.username}, ` +
+                    'compare the safety number, and update the contact first.',
+                )
+            }
             setResult(await encryptMessage({
                 text,
                 senderId: myName,
@@ -36,6 +49,8 @@ export function SendScreen({ userId, myName, privateKey }: Props) {
             }))
         } catch {
             setError('Could not lock the message')
+        } finally {
+            setBusy(false)
         }
     }
 
@@ -77,7 +92,7 @@ export function SendScreen({ userId, myName, privateKey }: Props) {
             <Step number={2} title="Write your message">
                 <TextInput style={styles.input} multiline maxLength={2000} textAlignVertical="top"
                     accessibilityLabel="Your message" value={text} onChangeText={(t) => { setText(t); setResult('') }} />
-                <Button title="Lock message" onPress={lock} />
+                <Button title="Lock message" busy={busy} busyTitle="Checking..." onPress={lock} />
             </Step>
             <Step number={3} title="Send it">
                 {result ? (

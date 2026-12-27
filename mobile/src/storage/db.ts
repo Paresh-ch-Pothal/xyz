@@ -53,3 +53,8 @@ export async function removeItem(store: StoreName, key: string) {
     const db = await getDb()
     await db.runAsync('DELETE FROM kv WHERE store = ? AND key = ?', store, key)
 }
+
+export async function removePrefix(store: StoreName, prefix: string) {
+    const db = await getDb()
+    await db.runAsync('DELETE FROM kv WHERE store = ? AND key >= ? AND key < ?', store, prefix, `${prefix}\uffff`)
+}

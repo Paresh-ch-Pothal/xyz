@@ -45,7 +45,7 @@ export function ReadScreen({ userId, myName, keys }: Props) {
             })
         } catch {
             setBusy(false)
-            return setError(problem || 'Cannot open this message. It is damaged or not meant for you.')
+            return setError(problem || 'Cannot open this message. It may be damaged or not meant for you. If you or your friend reset keys recently, both of you should search each other again in Contacts and update.')
         }
         setMessage(opened)
 

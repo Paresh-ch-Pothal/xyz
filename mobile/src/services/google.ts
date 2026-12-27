@@ -1,5 +1,5 @@
 import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin'
-import { GoogleAuthProvider, signInWithCredential, signOut } from 'firebase/auth'
+import { GoogleAuthProvider, reauthenticateWithCredential, signInWithCredential, signOut } from 'firebase/auth'
 import { auth } from '../config/firebase'
 import { GOOGLE_WEB_CLIENT_ID } from '../config/env'
 
@@ -19,4 +19,20 @@ export async function signInWithGoogle(): Promise<boolean> {
 export async function signOutEverywhere() {
     await GoogleSignin.signOut().catch(() => undefined)
     await signOut(auth)
+}
+
+export async function reauthenticateWithGoogle() {
+    const user = auth.currentUser
+    if (!user) throw new Error('Please sign in again')
+    await GoogleSignin.hasPlayServices()
+    const response = await GoogleSignin.signIn()
+    if (!isSuccessResponse(response)) throw new Error('Google sign-in was cancelled')
+    const idToken = response.data.idToken
+    if (!idToken) throw new Error('Google did not return a sign-in token')
+    try {
+        await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken))
+    } catch {
+        throw new Error('Please choose the same Google account you are signed in with')
+    }
+    await user.getIdToken(true) // make sure the new sign-in time is used
 }
