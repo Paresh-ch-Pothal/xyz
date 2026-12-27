@@ -2,13 +2,67 @@ import { useEffect, useState } from 'react'
 import { Alert, StyleSheet, Text, View } from 'react-native'
 import { generateRecoveryCode } from '../crypto/recovery'
 import { importArchive, listArchives, removeArchive, type ArchiveInfo } from '../services/archive.services'
+import {
+    confirmWithBiometrics, loadLockSettings, lockAvailability, saveLockSettings, TIMEOUTS,
+    type Availability, type LockSettings,
+} from '../services/lock.services'
 import { changePassword, hasRecoveryCode, saveRecoveryCode } from '../services/security.services'
 import type { Keys } from '../services/vault.services'
 import { colors } from '../theme'
-import { Button, ErrorText, Field, LinkButton, Section } from '../ui/components'
+import { Button, Chip, ErrorText, Field, LinkButton, Section } from '../ui/components'
 import { RecoveryCodeScreen } from './RecoveryCodeScreen'
 
 type Props = { userId: string; keys: Keys }
+
+function AppLockSection({ userId }: { userId: string }) {
+    const [settings, setSettings] = useState<LockSettings>()
+    const [availability, setAvailability] = useState<Availability>()
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        loadLockSettings(userId).then(setSettings).catch(() => undefined)
+        lockAvailability().then(setAvailability).catch(() => setAvailability('no-hardware'))
+    }, [userId])
+
+    async function change(next: LockSettings) {
+        await saveLockSettings(userId, next)
+        setSettings(next)
+    }
+
+    async function toggle() {
+        if (!settings) return
+        setError('')
+        if (availability === 'no-hardware') return setError('This phone has no fingerprint or face sensor.')
+        if (availability === 'not-enrolled') return setError('First set up a fingerprint or face unlock in your phone’s settings.')
+        const ok = await confirmWithBiometrics(settings.enabled ? 'Turn off the app lock' : 'Turn on the app lock')
+        if (!ok) return setError('Not confirmed, so nothing was changed.')
+        await change({ ...settings, enabled: !settings.enabled })
+    }
+
+    if (!settings) return null
+    return (
+        <Section title="App lock">
+            <Text style={styles.muted}>
+                When you leave XYZ and come back after a while, it asks for your fingerprint or face first.
+                This protects you if someone picks up your phone while XYZ is open.
+            </Text>
+            <Button title={settings.enabled ? 'Turn off the app lock' : 'Turn on the app lock'}
+                variant={settings.enabled ? 'outline' : 'primary'} onPress={toggle} />
+            {settings.enabled && (
+                <>
+                    <Text style={styles.bold}>Lock after being away for</Text>
+                    <View style={styles.chips}>
+                        {TIMEOUTS.map(([seconds, label]) => (
+                            <Chip key={seconds} label={label} selected={settings.timeoutSec === seconds}
+                                onPress={() => change({ ...settings, timeoutSec: seconds })} />
+                        ))}
+                    </View>
+                </>
+            )}
+            {error !== '' && <ErrorText message={error} />}
+        </Section>
+    )
+}
 
 function ChangePassword({ userId }: { userId: string }) {
     const [oldPassword, setOldPassword] = useState('')
@@ -166,6 +220,7 @@ export function SecurityScreen({ userId, keys }: Props) {
 
     return (
         <View style={styles.page} key={saved}>
+            <AppLockSection userId={userId} />
             <ChangePassword userId={userId} />
             <RecoverySection userId={userId} onCode={setCode} />
             <ArchiveSection userId={userId} keys={keys} />
@@ -179,4 +234,5 @@ const styles = StyleSheet.create({
     good: { fontSize: 15, color: colors.brand },
     bold: { fontSize: 16, fontWeight: '700', color: colors.text },
     archive: { gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })

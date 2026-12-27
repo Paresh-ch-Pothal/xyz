@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from './src/hooks/useAuth'
@@ -10,6 +10,8 @@ import { RegisterScreen } from './src/screens/RegisterScreen'
 import { signOutEverywhere } from './src/services/google'
 import { colors } from './src/theme'
 import { Button, ErrorText, PageLoader } from './src/ui/components'
+import { useAutoLock } from './src/hooks/useAutoLock'
+import { LockScreen } from './src/screens/LockScreen'
 
 export default function App() {
   return (
@@ -23,9 +25,17 @@ function Screens() {
   const { user, profile, setProfile, loading, error, reload } = useAuth()
   const [keys, setKeys] = useState<Unlocked>()
   const insets = useSafeAreaInsets() // the space taken by the status bar and phone buttons
+  const [locked, setLocked] = useState(false)
 
   // Forget the keys whenever the signed-in person changes
-  useEffect(() => setKeys(undefined), [user?.uid])
+  useEffect(() => {
+    setKeys(undefined)
+    setLocked(false)
+  }, [user?.uid])
+
+  const ready = !!(user && profile && keys && !loading && !error)
+  const lockNow = useCallback(() => setLocked(true), [])
+  useAutoLock(user?.uid, ready, lockNow)
 
   function setup() {
     if (loading) return <PageLoader />
@@ -61,6 +71,15 @@ function Screens() {
         >
           {setup()}
         </ScrollView>
+      )}
+      {locked && ready && (
+        <LockScreen
+          onUnlocked={() => setLocked(false)}
+          onUsePassword={() => {
+            setLocked(false)
+            setKeys(undefined) // forgets the keys, so the message password is needed
+          }}
+        />
       )}
       <StatusBar style="light" />
     </View>
