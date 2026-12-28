@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { decryptMessage, type Message } from '../crypto/message'
 import { saveMessage, type Keys } from '../services/vault.services'
@@ -7,25 +7,33 @@ import { loadContacts } from '../storage/contact.storage'
 import { colors } from '../theme'
 import { Button, Card, ErrorText, Step } from '../ui/components'
 
-type Props = { userId: string; myName: string; keys: Keys }
+type Props = { userId: string; myName: string; keys: Keys; sharedText?: string; onSharedHandled?: () => void }
 
-export function ReadScreen({ userId, myName, keys }: Props) {
+export function ReadScreen({ userId, myName, keys, sharedText, onSharedHandled }: Props) {
     const [input, setInput] = useState('')
     const [message, setMessage] = useState<Message>()
     const [note, setNote] = useState('')
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
 
+    useEffect(() => {
+        if (!sharedText) return
+        setInput(sharedText)
+        void unlock(sharedText)
+        onSharedHandled?.()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sharedText])
+
     async function paste() {
         setInput(await Clipboard.getStringAsync())
     }
 
-    async function unlock() {
+    async function unlock(text = input) {
         setMessage(undefined)
         setNote('')
         setError('')
         // Picks out the XYZ text even if extra words were copied with it
-        const encoded = input.match(/XYZ1\.[A-Za-z0-9_-]+/)?.[0]
+        const encoded = text.match(/XYZ1\.[A-Za-z0-9_-]+/)?.[0]
         if (!encoded) return setError('No XYZ message found in this text')
 
         setBusy(true)
@@ -68,7 +76,8 @@ export function ReadScreen({ userId, myName, keys }: Props) {
                 <TextInput style={styles.input} multiline textAlignVertical="top" placeholder="XYZ1...."
                     placeholderTextColor="#8AA19C" autoCapitalize="none" autoCorrect={false}
                     accessibilityLabel="Locked message" value={input} onChangeText={setInput} />
-                <Button title="Unlock message" busy={busy} busyTitle="Unlocking..." onPress={unlock} />
+
+                <Button title="Unlock message" busy={busy} busyTitle="Unlocking..." onPress={() => unlock()} />
             </Step>
             {message && (
                 <Card>

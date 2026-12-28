@@ -35,10 +35,10 @@ const help: Record<Exclude<Tab, 'home' | 'vault'>, [string, string]> = {
     help: ['Guide', 'Step-by-step help for everything in XYZ.'],
 }
 
-type Props = { userId: string; profile: Profile; keys: Unlocked }
+type Props = { userId: string; profile: Profile; keys: Unlocked; shared: string; onSharedHandled: () => void }
 
 /** The signed-in app: a bottom menu and the screen it points to. */
-export function MainScreen({ userId, profile, keys }: Props) {
+export function MainScreen({ userId, profile, keys, shared, onSharedHandled }: Props) {
     const [tab, setTab] = useState<Tab>('home')
     const [noRecovery, setNoRecovery] = useState(false)
 
@@ -47,9 +47,16 @@ export function MainScreen({ userId, profile, keys }: Props) {
         if (tab === 'home') hasRecoveryCode(userId).then((has) => setNoRecovery(!has)).catch(() => undefined)
     }, [tab, userId])
 
+    useEffect(() => {
+        if (shared) setTab('read')
+    }, [shared])
+
     function content() {
         if (tab === 'send') return <SendScreen userId={userId} myName={profile.username} privateKey={keys.privateKey} />
-        if (tab === 'read') return <ReadScreen userId={userId} myName={profile.username} keys={keys} />
+        if (tab === 'read') {
+            return <ReadScreen userId={userId} myName={profile.username} keys={keys}
+                sharedText={shared} onSharedHandled={onSharedHandled} />
+        }
         if (tab === 'contacts') return <ContactsScreen userId={userId} myKey={keys.publicKey} />
         if (tab === 'backup') return <BackupScreen userId={userId} privateKey={keys.privateKey} />
         if (tab === 'security') return <SecurityScreen userId={userId} keys={keys} />

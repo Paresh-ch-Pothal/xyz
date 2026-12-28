@@ -12,16 +12,28 @@ import { colors } from './src/theme'
 import { Button, ErrorText, PageLoader } from './src/ui/components'
 import { useAutoLock } from './src/hooks/useAutoLock'
 import { LockScreen } from './src/screens/LockScreen'
+import { useShareIntent } from 'expo-share-intent'
 
 export default function App() {
+  // Receives text shared from other apps (WhatsApp, Telegram, ...) and keeps it until it is read
+  const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntent()
+  const [shared, setShared] = useState('')
+
+  useEffect(() => {
+    if (!hasShareIntent) return
+    const text = shareIntent.text ?? shareIntent.webUrl ?? ''
+    if (text) setShared(text)
+    resetShareIntent()
+  }, [hasShareIntent, shareIntent, resetShareIntent])
+
   return (
     <SafeAreaProvider>
-      <Screens />
+      <Screens shared={shared} onSharedHandled={() => setShared('')} />
     </SafeAreaProvider>
   )
 }
 
-function Screens() {
+function Screens({ shared, onSharedHandled }: { shared: string; onSharedHandled: () => void }) {
   const { user, profile, setProfile, loading, error, reload } = useAuth()
   const [keys, setKeys] = useState<Unlocked>()
   const insets = useSafeAreaInsets() // the space taken by the status bar and phone buttons
@@ -63,7 +75,7 @@ function Screens() {
         )}
       </View>
       {user && profile && keys && !loading && !error ? (
-        <MainScreen userId={user.uid} profile={profile} keys={keys} />
+        <MainScreen userId={user.uid} profile={profile} keys={keys} shared={shared} onSharedHandled={onSharedHandled} />
       ) : (
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 20 }]}

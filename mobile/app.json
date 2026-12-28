@@ -2,7 +2,7 @@
   "expo": {
     "name": "XYZ",
     "slug": "mobile",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -30,6 +30,7 @@
       "@react-native-google-signin/google-signin",
       "expo-build-properties",
       "expo-local-authentication",
+      "expo-share-intent",
       [
         "expo-build-properties",
         {
@@ -56,5 +57,6 @@
     "updates": {
       "url": "https://u.expo.dev/c2269994-622d-4db7-b3e7-45c3b9675465"
     }
-  }
+  },
+  "scheme": "xyz"
 }
