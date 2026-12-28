@@ -3,6 +3,7 @@
     "name": "XYZ",
     "slug": "mobile",
     "version": "1.2.0",
+    "scheme": "xyz",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -57,6 +58,5 @@
     "updates": {
       "url": "https://u.expo.dev/c2269994-622d-4db7-b3e7-45c3b9675465"
     }
-  },
-  "scheme": "xyz"
+  }
 }
