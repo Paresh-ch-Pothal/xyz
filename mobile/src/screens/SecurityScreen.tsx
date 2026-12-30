@@ -43,8 +43,8 @@ function AppLockSection({ userId }: { userId: string }) {
     return (
         <Section title="App lock">
             <Text style={styles.muted}>
-                When you leave XYZ and come back after a while, it asks for your fingerprint or face first.
-                This protects you if someone picks up your phone while XYZ is open.
+                When you leave WrapKey and come back after a while, it asks for your fingerprint or face first.
+                This protects you if someone picks up your phone while WrapKey is open.
             </Text>
             <Button title={settings.enabled ? 'Turn off the app lock' : 'Turn on the app lock'}
                 variant={settings.enabled ? 'outline' : 'primary'} onPress={toggle} />

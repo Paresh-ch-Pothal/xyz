@@ -1,6 +1,7 @@
 import * as sodium from 'react-native-libsodium'
 
 const PREFIX = 'XYZ1.'
+const ACCEPTED = [PREFIX, 'WK1.']
 const B64 = () => sodium.base64_variants.URLSAFE_NO_PADDING
 
 export type KeyPair = { publicKey: string; privateKey: string }
@@ -61,10 +62,11 @@ export async function decryptMessage(input: {
 }): Promise<Message> {
     await sodium.ready
     const encoded = input.encoded.trim()
-    if (!encoded.startsWith(PREFIX)) throw new Error('This is not an XYZ message')
+    const prefix = ACCEPTED.find((p) => encoded.startsWith(p))
+    if (!prefix) throw new Error('This is not a WrapKey message')
 
     const envelope = JSON.parse(
-        sodium.to_string(sodium.from_base64(encoded.slice(PREFIX.length), B64())),
+        sodium.to_string(sodium.from_base64(encoded.slice(prefix.length), B64())),
     )
     if (envelope.recipientId !== input.myId) throw new Error('This message is not for you')
 

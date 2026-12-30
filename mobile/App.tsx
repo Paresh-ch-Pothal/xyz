@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar'
 import { useCallback, useEffect, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from './src/hooks/useAuth'
 import { KeyGateScreen, type Unlocked } from './src/screens/KeyGateScreen'
@@ -13,22 +13,29 @@ import { Button, ErrorText, PageLoader } from './src/ui/components'
 import { useAutoLock } from './src/hooks/useAutoLock'
 import { LockScreen } from './src/screens/LockScreen'
 import { useShareIntent } from 'expo-share-intent'
+import { IntroVideo } from './src/ui/IntroVideo'
 
 export default function App() {
   // Receives text shared from other apps (WhatsApp, Telegram, ...) and keeps it until it is read
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntent()
   const [shared, setShared] = useState('')
+  const [introDone, setIntroDone] = useState(false)
+  const finishIntro = useCallback(() => setIntroDone(true), [])
 
   useEffect(() => {
     if (!hasShareIntent) return
     const text = shareIntent.text ?? shareIntent.webUrl ?? ''
-    if (text) setShared(text)
+    if (text) {
+      setShared(text)
+      setIntroDone(true) // someone shared a message to read: no intro
+    }
     resetShareIntent()
   }, [hasShareIntent, shareIntent, resetShareIntent])
 
   return (
     <SafeAreaProvider>
       <Screens shared={shared} onSharedHandled={() => setShared('')} />
+      {!introDone && <IntroVideo onDone={finishIntro} />}
     </SafeAreaProvider>
   )
 }
@@ -67,7 +74,10 @@ function Screens({ shared, onSharedHandled }: { shared: string; onSharedHandled:
   return (
     <View style={styles.root}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Text style={styles.logo}>XYZ</Text>
+        <View style={styles.brand}>
+          <Image source={require('./assets/wrapkey-mark.png')} style={styles.mark} />
+          <Text style={styles.logo}>WrapKey</Text>
+        </View>
         {user && (
           <Pressable accessibilityRole="button" style={styles.signOut} onPress={signOutEverywhere}>
             <Text style={styles.signOutText}>Sign out</Text>
@@ -109,4 +119,6 @@ const styles = StyleSheet.create({
   signOutText: { color: colors.white, fontWeight: '700' },
   body: { padding: 20 },
   stack: { gap: 16 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mark: { width: 32, height: 32, resizeMode: 'contain' },
 })

@@ -32,7 +32,7 @@ const help: Record<Exclude<Tab, 'home' | 'vault'>, [string, string]> = {
     contacts: ['Contacts', 'Search a username and compare the safety number on a call.'],
     backup: ['Backup', 'Make a new backup after adding friends or reading messages.'],
     security: ['Security', 'Change your password, save a recovery code, and bring back old messages.'],
-    help: ['Guide', 'Step-by-step help for everything in XYZ.'],
+    help: ['Guide', 'Step-by-step help for everything in WrapKey.'],
 }
 
 type Props = { userId: string; profile: Profile; keys: Unlocked; shared: string; onSharedHandled: () => void }

@@ -33,8 +33,8 @@ export function ReadScreen({ userId, myName, keys, sharedText, onSharedHandled }
         setNote('')
         setError('')
         // Picks out the XYZ text even if extra words were copied with it
-        const encoded = text.match(/XYZ1\.[A-Za-z0-9_-]+/)?.[0]
-        if (!encoded) return setError('No XYZ message found in this text')
+        const encoded = text.match(/(?:XYZ1|WK1)\.[A-Za-z0-9_-]+/)?.[0]
+        if (!encoded) return setError('No WrapKey message found in this text')
 
         setBusy(true)
         let problem = ''

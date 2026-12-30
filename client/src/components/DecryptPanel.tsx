@@ -16,8 +16,8 @@ export function DecryptPanel({ userId, myName, privateKey }: Props) {
         setMessage(undefined)
         setError('')
         setNote('')
-        const encoded = input.match(/XYZ1\.[A-Za-z0-9_-]+/)?.[0]
-        if (!encoded) return setError('No XYZ message found in this text')
+        const encoded = input.match(/(?:XYZ1|WK1)\.[A-Za-z0-9_-]+/)?.[0]
+        if (!encoded) return setError('No WrapKey message found in this text')
 
         let problem = ''
         let opened: Message

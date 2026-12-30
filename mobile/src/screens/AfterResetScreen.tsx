@@ -8,8 +8,8 @@ import { Button, Card } from '../ui/components'
 export function AfterResetScreen({ username, onDone }: { username: string; onDone: () => void }) {
     const [copied, setCopied] = useState(false)
     const text =
-        `Hi! I started over with new keys on XYZ, so my safety number changed. ` +
-        `Please open XYZ, go to Contacts, search @${username}, and call me to compare the new safety number. ` +
+        `Hi! I started over with new keys on WrapKey, so my safety number changed. ` +
+        `Please open WrapKey, go to Contacts, search @${username}, and call me to compare the new safety number. ` +
         `Then tap “update contact”. Until you do, messages between us will not open.`
 
     async function copy() {
@@ -36,7 +36,7 @@ export function AfterResetScreen({ username, onDone }: { username: string; onDon
             <Button title="Share" onPress={share} />
             <Button title={copied ? 'Copied' : 'Copy message'} variant="outline" onPress={copy} />
             <Text style={styles.text}>You do not need to add anyone again. Your own contacts are still saved.</Text>
-            <Button title="Continue to XYZ" onPress={onDone} />
+            <Button title="Continue to WrapKey" onPress={onDone} />
         </View>
     )
 }

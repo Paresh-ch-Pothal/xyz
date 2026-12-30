@@ -45,7 +45,7 @@ const topics: Topic[] = [
     {
         title: 'I started over with new keys: what now?',
         steps: [
-            'Send your friends the ready-made message XYZ shows you after the reset.',
+            'Send your friends the ready-made message WrapKey shows you after the reset.',
             'Each friend opens Contacts, searches your username, calls you to compare the new safety number, and taps “update contact”.',
             'Until a friend does that, messages between you will not open, in either direction.',
             'You do not need to add anyone again. Your own contacts stay saved.',

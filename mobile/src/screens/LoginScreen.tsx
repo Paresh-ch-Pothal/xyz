@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import { signInWithGoogle } from '../services/google'
 import { colors } from '../theme'
 import { Button, Card, ErrorText } from '../ui/components'
@@ -21,6 +21,7 @@ export function LoginScreen() {
 
     return (
         <View style={styles.page}>
+            <Image source={require('../../assets/wrapkey-logo-dark.png')} style={styles.logo} accessibilityLabel="WrapKey" />
             <Text style={styles.title}>Private messages on any chat app</Text>
             <Text style={styles.text}>Lock a message here. Only your friend can open it.</Text>
             <Card>
@@ -40,4 +41,5 @@ const styles = StyleSheet.create({
     title: { fontSize: 28, fontWeight: '700', color: colors.text },
     text: { fontSize: 16, color: colors.muted },
     bold: { fontSize: 16, fontWeight: '700', color: colors.text },
+    logo: { width: 180, height: 180, alignSelf: 'center', resizeMode: 'contain' },
 })

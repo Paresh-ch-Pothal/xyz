@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons'
+
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { confirmWithBiometrics } from '../services/lock.services'
 import { colors } from '../theme'
 
@@ -14,7 +14,7 @@ export function LockScreen({ onUnlocked, onUsePassword }: Props) {
     async function unlock() {
         setMessage('')
         setBusy(true)
-        const ok = await confirmWithBiometrics('Unlock XYZ').catch(() => false)
+        const ok = await confirmWithBiometrics('Unlock WrapKey').catch(() => false)
         setBusy(false)
         if (ok) onUnlocked()
         else setMessage('Not unlocked. Try again, or use your message password.')
@@ -27,8 +27,8 @@ export function LockScreen({ onUnlocked, onUsePassword }: Props) {
 
     return (
         <View style={styles.cover}>
-            <Ionicons name="lock-closed" size={64} color={colors.white} />
-            <Text style={styles.title}>XYZ is locked</Text>
+            <Image source={require('../../assets/wrapkey-mark.png')} style={{ width: 96, height: 96, resizeMode: 'contain' }} />
+            <Text style={styles.title}>WrapKey is locked</Text>
             <Pressable accessibilityRole="button" disabled={busy} style={styles.primary} onPress={unlock}>
                 <Text style={styles.primaryText}>{busy ? 'Waiting...' : 'Unlock'}</Text>
             </Pressable>

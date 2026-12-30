@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "XYZ",
+    "name": "WrapKey",
     "slug": "mobile",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "scheme": "xyz",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,7 @@
       "package": "com.paresh_9339.mobile",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#0F5E55",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -41,6 +41,15 @@
               "armeabi-v7a"
             ]
           }
+        }
+      ],
+      "expo-video",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#000000",
+          "imageWidth": 220
         }
       ]
     ],

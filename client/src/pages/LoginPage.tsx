@@ -47,6 +47,7 @@ export function LoginPage() {
     return (
         <div className="grid gap-4 p-5 md:grid-cols-2 md:items-center md:gap-8 md:p-12">
             <div>
+                <img src="/wrapkey-logo-dark.png" alt="WrapKey" className="mx-auto mb-4 h-40 w-40 md:mx-0" />
                 <h2 className="text-3xl font-bold">Private messages on any app</h2>
                 <p className="text-muted">Lock a message here. Only your friend can open it.</p>
             </div>
