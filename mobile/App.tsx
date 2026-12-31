@@ -20,7 +20,7 @@ export default function App() {
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntent()
   const [shared, setShared] = useState('')
   const [introDone, setIntroDone] = useState(false)
-  const finishIntro = useCallback(() => setIntroDone(false), [])
+  const finishIntro = useCallback(() => setIntroDone(true), [])
 
   useEffect(() => {
     if (!hasShareIntent) return
